@@ -1,22 +1,45 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   get_next_line.c                                    :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: user <user@student.42.fr>                  +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/01/01 00:00:00 by user              #+#    #+#             */
+/*   Updated: 2024/01/01 00:00:00 by user             ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "get_next_line.h"
+
+static char	*append_to_backup(char *backup, char *buffer)
+{
+	char	*temp;
+
+	if (!backup)
+		backup = ft_strdup("");
+	temp = backup;
+	backup = ft_strjoin(temp, buffer);
+	free(temp);
+	return (backup);
+}
 
 static char	*read_line(int fd, char *buffer, char *backup)
 {
 	int		read_bytes;
-	char	*temp;
 
 	read_bytes = 1;
 	while (read_bytes != 0)
 	{
 		read_bytes = read(fd, buffer, BUFFER_SIZE);
 		if (read_bytes == -1)
+		{
+			if (backup)
+				free(backup);
 			return (NULL);
+		}
 		buffer[read_bytes] = '\0';
-		if (!backup)
-			backup = ft_strdup("");
-		temp = backup;
-		backup = ft_strjoin(temp, buffer);
-		free(temp);
+		backup = append_to_backup(backup, buffer);
 		if (!backup)
 			return (NULL);
 		if (ft_strchr(backup, '\n'))
@@ -74,7 +97,8 @@ char	*get_next_line(int fd)
 	free(buffer);
 	if (!line || !line[0])
 	{
-		free(line);
+		if (line)
+			free(line);
 		backup = NULL;
 		return (NULL);
 	}
@@ -82,6 +106,3 @@ char	*get_next_line(int fd)
 	backup = get_remainder(line);
 	return (buffer);
 }
-
-
-
